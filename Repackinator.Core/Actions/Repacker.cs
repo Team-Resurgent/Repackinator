@@ -399,7 +399,7 @@ namespace Repackinator.Core.Actions
                                         repackProgress(2, progress);
                                     });
                                     
-                                    if (!ContainerUtility.ConvertContainerToCCI(containerReader1, processingOptions, outputFile, 0, simpleProgress))
+                                    if (!ContainerUtility.ConvertContainerToCCI(containerReader1, processingOptions, outputFile, noSplit ? 0L : 0xFF000000L /* split under the FATX 4 GiB limit */, simpleProgress))
                                     {
                                         Log(LogMessageLevel.Error, $"Unable to process file 'Repackinator.iso'.");
                                         return -1;
@@ -814,7 +814,7 @@ namespace Repackinator.Core.Actions
                                     repackProgress(2, progress);
                                 });
                                 
-                                if (!ContainerUtility.ConvertContainerToCCI(containerReader3, processingOptions, outputFile, 0, simpleProgress))
+                                if (!ContainerUtility.ConvertContainerToCCI(containerReader3, processingOptions, outputFile, noSplit ? 0L : 0xFF000000L /* split under the FATX 4 GiB limit */, simpleProgress))
                                 {
                                     Log(LogMessageLevel.Error, $"Unable to process file '{inputFile}'.");
                                     return -1;

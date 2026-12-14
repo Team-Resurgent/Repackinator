@@ -179,7 +179,7 @@ namespace Repackinator.Shell.Console
                                     }
                                 });
                                 
-                                if (!ContainerUtility.ConvertContainerToCCI(containerReader, processingOptions, outputFile, 0, progress))
+                                if (!ContainerUtility.ConvertContainerToCCI(containerReader, processingOptions, outputFile, NoSplit ? 0L : 0xFF000000L /* split under the FATX 4 GiB limit */, progress))
                                 {
                                     throw new Exception("Unable to convert to CCI.");
                                 }
