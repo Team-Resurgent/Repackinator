@@ -25,6 +25,8 @@ namespace Repackinator.UI.ViewModels
 
         public GameData[] GameDataList { get; set; }
 
+        private readonly Action<GameData[]>? mSaveGameData;
+
         public Config Config { get; set; }
 
         public ObservableCollection<LogMessage> Log { get; set; }
@@ -112,11 +114,12 @@ namespace Repackinator.UI.ViewModels
             TotalTime = $"Total Time: {_stopwatch.Elapsed.Hours:00}:{_stopwatch.Elapsed.Minutes:00}:{_stopwatch.Elapsed.Seconds:00}";
         }
 
-        public ProcessViewModel(Window owner, GameData[] gameDataList, Config config)
+        public ProcessViewModel(Window owner, GameData[] gameDataList, Config config, Action<GameData[]>? saveGameData = null)
         {
             Log = [];
             Owner = owner;
             GameDataList = gameDataList;
+            mSaveGameData = saveGameData;
             Config = config;
 
             CloseCommand = ReactiveCommand.Create(() =>
@@ -168,7 +171,7 @@ namespace Repackinator.UI.ViewModels
                 });
 
                 var repacker = new Repacker();
-                repacker.StartRepacking(GameDataList, Config, progress, logger, _stopwatch, _cancellationTokenSource.Token);
+                repacker.StartRepacking(GameDataList, Config, progress, logger, _stopwatch, _cancellationTokenSource.Token, mSaveGameData);
                 return GameDataList;
             });
         }

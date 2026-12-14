@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Repackinator.Core.Models;
 using Repackinator.UI.ViewModels;
@@ -15,11 +16,11 @@ public partial class ProcessWindow : Window
         DataContext = new AttachUpdateViewModel(this, [], new Config());
     }
 
-    public ProcessWindow(GameData[] gameDataArray, Config config)
+    public ProcessWindow(GameData[] gameDataArray, Config config, Action<GameData[]>? saveGameData = null)
     {
         InitializeComponent();
 
-        var logViewModel = new ProcessViewModel(this, gameDataArray, config);
+        var logViewModel = new ProcessViewModel(this, gameDataArray, config, saveGameData);
         DataContext = logViewModel;
 
         Opened += async (_, _) =>

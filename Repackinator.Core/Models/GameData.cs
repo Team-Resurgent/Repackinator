@@ -58,7 +58,7 @@ namespace Repackinator.Core.Models
         {
             get
             {
-                if (XBETitle.Length > 40 && Utility.ValidateFatX(XBETitle))
+                if (XBETitle.Length > 40 || !Utility.ValidateFatX(XBETitle))
                 {
                     return false;
                 }
@@ -71,7 +71,7 @@ namespace Repackinator.Core.Models
         {
             get
             {
-                if (FolderName.Length > 42 && Utility.ValidateFatX(FolderName))
+                if (FolderName.Length > 42 || !Utility.ValidateFatX(FolderName))
                 {
                     return false;
                 }
@@ -84,7 +84,7 @@ namespace Repackinator.Core.Models
         {
             get
             {
-                if (ISOName.Length > 36 && Utility.ValidateFatX(ISOName))
+                if (ISOName.Length > 36 || !Utility.ValidateFatX(ISOName))
                 {
                     return false;
                 }

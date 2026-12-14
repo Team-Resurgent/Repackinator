@@ -108,7 +108,7 @@ namespace Repackinator.Shell.Console
 
                             if (!Quiet)
                             {
-                                System.Console.CursorLeft = 0;
+                                ConsoleUtil.ResetCursor();
                                 System.Console.WriteLine("Processing... Complete");
                             }
 

@@ -190,7 +190,7 @@ namespace Repackinator.Shell.Console
                     var formattedTime = logMessage.Time.ToString("HH:mm:ss");
                     var message = $"{formattedTime} {logMessage.Level} - {logMessage.Message}";
                     System.Console.WriteLine(message);
-                    logStream?.Write(Encoding.UTF8.GetBytes(message));
+                    logStream?.Write(Encoding.UTF8.GetBytes(message + Environment.NewLine));
                 });
 
                 var config = new Config
@@ -239,7 +239,7 @@ namespace Repackinator.Shell.Console
                         {
                             System.Console.Write($"Progress {amount1}%");
                         }
-                        System.Console.CursorLeft = 0;
+                        ConsoleUtil.ResetCursor();
                         previousProgress1 = amount1;
                     }
 
@@ -262,7 +262,7 @@ namespace Repackinator.Shell.Console
                             {
                                 System.Console.Write($"Progress {amount2}%");
                             }
-                            System.Console.CursorLeft = 0;
+                            ConsoleUtil.ResetCursor();
                             previousProgress2 = amount2;
                         }
                     }

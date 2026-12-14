@@ -154,8 +154,8 @@ namespace Repackinator.Core.Actions
                                     needsSecondPass = true;
                                 }
 
-                                using (var fileStream1 = new FileStream(Path.Combine(unpackPath, @"Repackinator.1.temp"), FileMode.Create, FileAccess.Write, FileShare.None, 2048 * 4096))
-                                using (var fileStream2 = new FileStream(Path.Combine(unpackPath, @"Repackinator.2.temp"), FileMode.Create, FileAccess.Write, FileShare.None, 2048 * 4096))
+                                using (var fileStream1 = new FileStream(Path.Combine(unpackPath, @"Repackinator.1.iso"), FileMode.Create, FileAccess.Write, FileShare.None, 2048 * 4096))
+                                using (var fileStream2 = new FileStream(Path.Combine(unpackPath, @"Repackinator.2.iso"), FileMode.Create, FileAccess.Write, FileShare.None, 2048 * 4096))
                                 {
                                     var extractProgress = new Action<float>((progress) =>
                                     {
@@ -207,7 +207,7 @@ namespace Repackinator.Core.Actions
                 }
 
                 var xbeData = Array.Empty<byte>();
-                var tempIsoPath = Path.Combine(unpackPath, @"Repackinator.1.temp");
+                var tempIsoPath = Path.Combine(unpackPath, @"Repackinator.1.iso");
                 using (var containerReader = new ISOContainerReader(tempIsoPath))
                 {
                     if (!containerReader.TryMount())
@@ -377,7 +377,7 @@ namespace Repackinator.Core.Actions
                             SendProgress();
                         });
 
-                        var tempIsoPath1 = Path.Combine(unpackPath, @"Repackinator.1.temp");
+                        var tempIsoPath1 = Path.Combine(unpackPath, @"Repackinator.1.iso");
                         using (var containerReader1 = new ISOContainerReader(tempIsoPath1))
                         {
                             if (!containerReader1.TryMount())
@@ -401,7 +401,7 @@ namespace Repackinator.Core.Actions
                                     
                                     if (!ContainerUtility.ConvertContainerToCCI(containerReader1, processingOptions, outputFile, 0, simpleProgress))
                                     {
-                                        Log(LogMessageLevel.Error, $"Unable to process file 'Repackinator.temp'.");
+                                        Log(LogMessageLevel.Error, $"Unable to process file 'Repackinator.iso'.");
                                         return -1;
                                     }
                                 }
@@ -438,7 +438,7 @@ namespace Repackinator.Core.Actions
                             SendProgress();
                         });
 
-                        var tempIsoPath2 = Path.Combine(unpackPath, @"Repackinator.1.temp");
+                        var tempIsoPath2 = Path.Combine(unpackPath, @"Repackinator.1.iso");
                         using (var containerReader2 = new ISOContainerReader(tempIsoPath2))
                         {
                             if (!containerReader2.TryMount())
@@ -453,7 +453,7 @@ namespace Repackinator.Core.Actions
                                 if (scrub) processingOptions |= ProcessingOptions.ScrubSectors;
                                 if (trimScrub) processingOptions |= ProcessingOptions.TrimSectors;
                                 
-                                var splitPoint = noSplit ? 0L : 4L * 1024 * 1024 * 1024; // 4GB
+                                var splitPoint = noSplit ? 0L : 0xFF000000L; // Stay under the FATX 4 GiB file size limit
                                 
                                 var simpleProgress = new Action<float>((progress) =>
                                 {
@@ -462,7 +462,7 @@ namespace Repackinator.Core.Actions
                                 
                                 if (!ContainerUtility.ConvertContainerToISO(containerReader2, processingOptions, outputFile, splitPoint, simpleProgress))
                                 {
-                                    Log(LogMessageLevel.Error, $"Unable to process file 'Repackinator.temp'.");
+                                    Log(LogMessageLevel.Error, $"Unable to process file 'Repackinator.iso'.");
                                     return -1;
                                 }
                             }
@@ -476,13 +476,13 @@ namespace Repackinator.Core.Actions
                     CurrentProgress.Progress2 = 1.0f;
                     SendProgress();
 
-                    File.Delete(Path.Combine(unpackPath, @"Repackinator.1.temp"));
-                    File.Delete(Path.Combine(unpackPath, @"Repackinator.2.temp"));
+                    File.Delete(Path.Combine(unpackPath, @"Repackinator.1.iso"));
+                    File.Delete(Path.Combine(unpackPath, @"Repackinator.2.iso"));
                 }
                 else
                 {
-                    File.Move(Path.Combine(unpackPath, @"Repackinator.1.temp"), Path.Combine(processOutput, $"{isoFileName}.1.iso"));
-                    File.Move(Path.Combine(unpackPath, @"Repackinator.2.temp"), Path.Combine(processOutput, $"{isoFileName}.2.iso"));
+                    File.Move(Path.Combine(unpackPath, @"Repackinator.1.iso"), Path.Combine(processOutput, $"{isoFileName}.1.iso"));
+                    File.Move(Path.Combine(unpackPath, @"Repackinator.2.iso"), Path.Combine(processOutput, $"{isoFileName}.2.iso"));
                 }
 
                 var hasEtm = Utility.TryFindMatchingEtm(trainerPath, cert.Title_Id, out var etmData);
@@ -491,7 +491,7 @@ namespace Repackinator.Core.Actions
                     File.WriteAllBytes(Path.Combine(processOutput, "trainer.etm"), etmData);
                 }
 
-                var attach = ResourceLoader.GetEmbeddedResourceBytes(hasEtm ? "hermes-menu" : "hermes.xbe");
+                var attach = ResourceLoader.GetEmbeddedResourceBytes(hasEtm ? "hermes-menu.xbe" : "hermes.xbe");
                 if (XboxToolkit.XbeUtility.TryGetXbeImage(xbeData, XboxToolkit.XbeUtility.ImageType.TitleImage, out var xprImage))
                 {
                     if (XboxToolkit.XprUtility.ConvertXprToJpeg(xprImage, out var jpgImage))
@@ -500,11 +500,9 @@ namespace Repackinator.Core.Actions
                         {
                             File.WriteAllBytes(Path.Combine(processOutput, "default.tbn"), jpgImage);
                         }
-                        if (!XboxToolkit.XbeUtility.TryReplaceXbeTitleImage(attach, jpgImage))
+                        if (!AttachImageHelper.TryReplaceTitleImage(attach, xprImage, jpgImage))
                         {
-                            deleteProcessOutput = true;
-                            Log(LogMessageLevel.Error, "Failed to replace image.");
-                            return -1;
+                            Log(LogMessageLevel.Warning, "Attach has no compatible title image slot, keeping its default image.");
                         }
                     }
                     else
@@ -531,7 +529,7 @@ namespace Repackinator.Core.Actions
                 }
 
                 processStopwatch.Stop();
-                Log(LogMessageLevel.Completed, $"Completed Processing '{Path.GetFileName(inputFile)}' (Time Taken {processStopwatch.Elapsed.TotalHours:00}:{processStopwatch.Elapsed.Minutes:00}:{processStopwatch.Elapsed.Seconds:00}).");
+                Log(LogMessageLevel.Completed, $"Completed Processing '{Path.GetFileName(inputFile)}' (Time Taken {(int)processStopwatch.Elapsed.TotalHours:00}:{processStopwatch.Elapsed.Minutes:00}:{processStopwatch.Elapsed.Seconds:00}).");
                 return gameIndex;
             }
             catch (Exception ex)
@@ -727,7 +725,7 @@ namespace Repackinator.Core.Actions
                     File.WriteAllBytes(Path.Combine(processOutput, "trainer.etm"), etmData);
                 }
 
-                var attach = ResourceLoader.GetEmbeddedResourceBytes(hasEtm ? "hermes-menu" : "hermes.xbe");
+                var attach = ResourceLoader.GetEmbeddedResourceBytes(hasEtm ? "hermes-menu.xbe" : "hermes.xbe");
                 if (XboxToolkit.XbeUtility.TryGetXbeImage(xbeData, XboxToolkit.XbeUtility.ImageType.TitleImage, out var xprImage))
                 {
                     if (XboxToolkit.XprUtility.ConvertXprToJpeg(xprImage, out var jpgImage))
@@ -736,11 +734,9 @@ namespace Repackinator.Core.Actions
                         {
                             File.WriteAllBytes(Path.Combine(processOutput, "default.tbn"), jpgImage);
                         }
-                        if (!XboxToolkit.XbeUtility.TryReplaceXbeTitleImage(attach, jpgImage))
+                        if (!AttachImageHelper.TryReplaceTitleImage(attach, xprImage, jpgImage))
                         {
-                            deleteProcessOutput = true;
-                            Log(LogMessageLevel.Error, "Failed to replace image.");
-                            return -1;
+                            Log(LogMessageLevel.Warning, "Attach has no compatible title image slot, keeping its default image.");
                         }
                     }
                     else
@@ -906,7 +902,7 @@ namespace Repackinator.Core.Actions
                 }
 
                 processStopwatch.Stop();
-                Log(LogMessageLevel.Completed, $"Completed Processing '{Path.GetFileName(inputFile)}' (Time Taken {processStopwatch.Elapsed.TotalHours:00}:{processStopwatch.Elapsed.Minutes:00}:{processStopwatch.Elapsed.Seconds:00}).");
+                Log(LogMessageLevel.Completed, $"Completed Processing '{Path.GetFileName(inputFile)}' (Time Taken {(int)processStopwatch.Elapsed.TotalHours:00}:{processStopwatch.Elapsed.Minutes:00}:{processStopwatch.Elapsed.Seconds:00}).");
                 return gameIndex;
             }
             catch (Exception ex)
@@ -958,8 +954,13 @@ namespace Repackinator.Core.Actions
             return downloader.Status == DownloadStatus.Completed;
         }
 
-        public void StartRepacking(GameData[]? gameData, Config config, Action<ProgressInfo>? progress, Action<LogMessage> logger, Stopwatch stopwatch, CancellationToken cancellationToken)
+        /// <param name="saveGameData">
+        /// Persists the list after each processed game. Defaults to saving <paramref name="gameData"/> as RepackList.json;
+        /// callers passing a filtered subset must supply this so the full list is saved instead.
+        /// </param>
+        public void StartRepacking(GameData[]? gameData, Config config, Action<ProgressInfo>? progress, Action<LogMessage> logger, Stopwatch stopwatch, CancellationToken cancellationToken, Action<GameData[]>? saveGameData = null)
         {
+            saveGameData ??= GameDataHelper.SaveGameData;
             try
             {
                 Logger = logger;
@@ -1036,7 +1037,7 @@ namespace Repackinator.Core.Actions
                     {
                         GameData gameDataItem = GameDataList[i];
 
-                        if (!config.Section.Equals("[AllSections]") && gameDataItem.Section.Equals(config.Section, StringComparison.CurrentCultureIgnoreCase) == false)
+                        if (!Config.IsAllSections(config.Section) && gameDataItem.Section.Equals(config.Section, StringComparison.CurrentCultureIgnoreCase) == false)
                         {
                             continue;
                         }
@@ -1099,7 +1100,7 @@ namespace Repackinator.Core.Actions
                                 if (config.LeechType == 3)
                                 {
                                     gameDataItem.Process = "N";
-                                    GameDataHelper.SaveGameData(gameData);
+                                    saveGameData(gameData);
                                     continue;
                                 }
 
@@ -1107,7 +1108,7 @@ namespace Repackinator.Core.Actions
                                 if (gameIndex >= 0)
                                 {
                                     gameData[gameIndex].Process = "N";
-                                    GameDataHelper.SaveGameData(gameData);
+                                    saveGameData(gameData);
                                 }
                             }
                             else
@@ -1167,7 +1168,7 @@ namespace Repackinator.Core.Actions
                         if (gameIndex >= 0)
                         {
                             gameData[gameIndex].Process = "N";
-                            GameDataHelper.SaveGameData(gameData);
+                            saveGameData(gameData);
                         }
 
                         if (cancellationToken.IsCancellationRequested)
@@ -1186,7 +1187,7 @@ namespace Repackinator.Core.Actions
 
                 stopwatch.Stop();
 
-                Log(LogMessageLevel.Done, $"Completed Processing List (Time Taken {stopwatch.Elapsed.TotalHours:00}:{stopwatch.Elapsed.Minutes:00}:{stopwatch.Elapsed.Seconds:00}).");
+                Log(LogMessageLevel.Done, $"Completed Processing List (Time Taken {(int)stopwatch.Elapsed.TotalHours:00}:{stopwatch.Elapsed.Minutes:00}:{stopwatch.Elapsed.Seconds:00}).");
             }
             catch (Exception ex)
             {

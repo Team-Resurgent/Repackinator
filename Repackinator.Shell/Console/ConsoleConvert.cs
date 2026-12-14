@@ -174,7 +174,7 @@ namespace Repackinator.Shell.Console
                                         {
                                             System.Console.Write($"Progress {amount}%");
                                         }
-                                        System.Console.CursorLeft = 0;
+                                        ConsoleUtil.ResetCursor();
                                         previousProgress = amount;
                                     }
                                 });
@@ -186,7 +186,7 @@ namespace Repackinator.Shell.Console
                             } 
                             else
                             {
-                                var splitPoint = NoSplit ? 0L : 4L * 1024 * 1024 * 1024; // 4GB
+                                var splitPoint = NoSplit ? 0L : 0xFF000000L; // Stay under the FATX 4 GiB file size limit
                                 var progress = new Action<float>((p) =>
                                 {
                                     var amount = (float)Math.Round(p * 100);
@@ -204,7 +204,7 @@ namespace Repackinator.Shell.Console
                                         {
                                             System.Console.Write($"Progress {amount}%");
                                         }
-                                        System.Console.CursorLeft = 0;
+                                        ConsoleUtil.ResetCursor();
                                         previousProgress = amount;
                                     }
                                 });
