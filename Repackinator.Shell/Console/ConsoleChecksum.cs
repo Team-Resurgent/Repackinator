@@ -105,7 +105,7 @@ namespace Repackinator.Shell.Console
                                 if (!Quiet && amount != previousProgress)
                                 {
                                     System.Console.Write($"Progress {amount}%");
-                                    System.Console.CursorLeft = 0;
+                                    ConsoleUtil.ResetCursor();
                                     previousProgress = amount;
                                 }
                             }, default);

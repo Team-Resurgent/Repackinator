@@ -488,7 +488,24 @@ namespace Repackinator.UI.ViewModels
                     gamesToProcess = mLoadedGameDataList.Where(s => s.Section.Equals(mSelectedGameDataSection.Name)).ToArray();
                 }
 
-                var processWindow = new ProcessWindow(gamesToProcess, mLoadedConfig);
+                // When a single list is selected the repacker only sees that subset, so merge its progress
+                // into a copy of the full list before saving; saving the subset would drop every other list.
+                var fullGameDataList = mLoadedGameDataList;
+                Action<GameData[]> saveGameData = processed =>
+                {
+                    var merged = (GameData[])fullGameDataList.Clone();
+                    foreach (var game in processed)
+                    {
+                        var index = Array.FindIndex(merged, x => x.Index == game.Index);
+                        if (index >= 0)
+                        {
+                            merged[index].Process = game.Process;
+                        }
+                    }
+                    GameDataHelper.SaveGameData(merged);
+                };
+
+                var processWindow = new ProcessWindow(gamesToProcess, mLoadedConfig, saveGameData);
                 processWindow.ShowDialog(WindowLocator.MainWindow);
                 processWindow.Closing += (s, e) =>
                 {

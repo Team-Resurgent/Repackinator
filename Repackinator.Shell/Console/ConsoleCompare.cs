@@ -175,7 +175,7 @@ namespace Repackinator.Shell.Console
                                 if (amount != previousProgress)
                                 {
                                     System.Console.Write($"Progress {amount}%");
-                                    System.Console.CursorLeft = 0;
+                                    ConsoleUtil.ResetCursor();
                                     previousProgress = amount;
                                 }
                             });

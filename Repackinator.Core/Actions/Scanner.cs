@@ -134,7 +134,7 @@ namespace Repackinator.Core.Actions
                 bool found = false;
                 for (int i = 0; i < GameDataList.Length; i++)
                 {
-                    if (!config.Section.Equals("[AllSections]") && GameDataList[i].Section.Equals(config.Section, StringComparison.CurrentCultureIgnoreCase) == false)
+                    if (!Config.IsAllSections(config.Section) && GameDataList[i].Section.Equals(config.Section, StringComparison.CurrentCultureIgnoreCase) == false)
                     {
                         continue;
                     }
@@ -236,7 +236,7 @@ namespace Repackinator.Core.Actions
 
                 stopwatch.Stop();
 
-                Log(LogMessageLevel.Done, $"Completed Scanning List (Time Taken {stopwatch.Elapsed.TotalHours:00}:{stopwatch.Elapsed.Minutes:00}:{stopwatch.Elapsed.Seconds:00}).");
+                Log(LogMessageLevel.Done, $"Completed Scanning List (Time Taken {(int)stopwatch.Elapsed.TotalHours:00}:{stopwatch.Elapsed.Minutes:00}:{stopwatch.Elapsed.Seconds:00}).");
                 return true;
             }
             catch (Exception ex)

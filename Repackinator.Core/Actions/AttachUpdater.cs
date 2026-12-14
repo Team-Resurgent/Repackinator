@@ -60,7 +60,7 @@ namespace Repackinator.Core.Actions
                 var titleId = cert.Title_Id.ToString("X8");
                 var region = XbeCertificate.GameRegionToString(cert.Game_Region);
                 var version = cert.Version.ToString("X8");
-                var titleName = UnicodeHelper.GetUtf8String(cert.Title_Name);
+                var titleName = UnicodeHelper.GetUnicodeString(cert.Title_Name);
 
                 //GameData? gameData = null;
                 if (gameDatas != null)
@@ -87,15 +87,14 @@ namespace Repackinator.Core.Actions
                     File.WriteAllBytes(Path.Combine(folder, "trainer.etm"), etmData);
                 }
 
-                var attach = ResourceLoader.GetEmbeddedResourceBytes(hasEtm ? "hermes-menu" : "hermes.xbe");
+                var attach = ResourceLoader.GetEmbeddedResourceBytes(hasEtm ? "hermes-menu.xbe" : "hermes.xbe");
                 if (XbeUtility.TryGetXbeImage(xbeData, XbeUtility.ImageType.TitleImage, out var xprImage))
                 {
                     if (XprUtility.ConvertXprToJpeg(xprImage, out var jpgImage))
                     {
-                        if (!XbeUtility.TryReplaceXbeTitleImage(attach, jpgImage))
+                        if (!AttachImageHelper.TryReplaceTitleImage(attach, xprImage, jpgImage))
                         {
-                            Log(LogMessageLevel.Error, "Failed to replace image.");
-                            return;
+                            Log(LogMessageLevel.Warning, "Attach has no compatible title image slot, keeping its default image.");
                         }
                     }
                     else
@@ -200,7 +199,7 @@ namespace Repackinator.Core.Actions
 
                 stopwatch.Stop();
 
-                Log(LogMessageLevel.Done, $"Completed Attach Updating (Time Taken {stopwatch.Elapsed.TotalHours:00}:{stopwatch.Elapsed.Minutes:00}:{stopwatch.Elapsed.Seconds:00}).");
+                Log(LogMessageLevel.Done, $"Completed Attach Updating (Time Taken {(int)stopwatch.Elapsed.TotalHours:00}:{stopwatch.Elapsed.Minutes:00}:{stopwatch.Elapsed.Seconds:00}).");
                 return true;
             }
             catch (Exception ex)

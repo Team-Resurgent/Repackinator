@@ -103,6 +103,16 @@ namespace Repackinator.Core.Models
             TrainerPath = string.Empty;
         }
 
+        /// <summary>
+        /// True for the "every list" section: the UI's "All Sections" or the legacy "[AllSections]".
+        /// </summary>
+        public static bool IsAllSections(string section)
+        {
+            return string.IsNullOrEmpty(section) ||
+                   section.Equals("All Sections", StringComparison.CurrentCultureIgnoreCase) ||
+                   section.Equals("[AllSections]", StringComparison.CurrentCultureIgnoreCase);
+        }
+
         public static Config LoadConfig(string path)
         {
             var configJson = File.ReadAllText(path);

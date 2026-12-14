@@ -129,6 +129,20 @@ namespace Repackinator.Shell.Console
             }
         }
 
+        /// <summary>
+        /// Returns to the start of the line for in-place progress. Setting Console.CursorLeft throws when
+        /// output is redirected (piped or captured), so start a new line instead in that case.
+        /// </summary>
+        public static void ResetCursor()
+        {
+            if (System.Console.IsOutputRedirected)
+            {
+                System.Console.WriteLine();
+                return;
+            }
+            System.Console.CursorLeft = 0;
+        }
+
         public static void ProcessWait(bool wait)
         {
             if (!wait)
